@@ -1,121 +1,261 @@
+import Jersey3D from './Jersey3D'
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import {
+  Shirt, Layers, Palette, Image, Type, Sparkles,
+  Settings, Download, Undo2, Redo2, Moon, Sun,
+  ChevronDown, Plus, Search, SlidersHorizontal,
+  Maximize2, RotateCcw, Eye, LayoutGrid, Upload,
+  CircleHelp, Menu
+} from 'lucide-react'
 import './App.css'
 
+type Garment = 'Camiseta' | 'Pantalón' | 'Medias' | 'Full Body'
+type ViewMode = '3D' | '2D' | 'DUAL'
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [garment, setGarment] = useState<Garment>('Camiseta')
+  const [view, setView] = useState<ViewMode>('3D')
+  const [dark, setDark] = useState(true)
+  const [sleeve, setSleeve] = useState('Corta')
+  const [activeTool, setActiveTool] = useState('Diseño')
+  const [color, setColor] = useState('#eeeeee')
+  const [projectName, setProjectName] = useState('Mi equipación')
+
+  const garments: Garment[] = ['Camiseta', 'Pantalón', 'Medias', 'Full Body']
+
+  const tools = [
+    { name: 'Diseño', icon: Shirt },
+    { name: 'Piezas', icon: Layers },
+    { name: 'Colores', icon: Palette },
+    { name: 'Patrones', icon: LayoutGrid },
+    { name: 'Logos', icon: Image },
+    { name: 'Tipografía', icon: Type },
+    { name: 'Texturas', icon: Sparkles },
+  ]
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <main className={`app ${dark ? 'dark' : 'light'}`}>
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark">M</div>
+          <div>
+            <strong>MVP</strong>
+            <span>KIT CREATOR</span>
+          </div>
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className="project-title">
+          <input
+            value={projectName}
+            onChange={(e) => setProjectName(e.target.value)}
+            aria-label="Nombre del proyecto"
+          />
+          <span className="saved-status">● Guardado localmente</span>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <div className="top-actions">
+          <button className="icon-button" title="Deshacer"><Undo2 /></button>
+          <button className="icon-button" title="Rehacer"><Redo2 /></button>
+          <button className="icon-button" onClick={() => setDark(!dark)} title="Cambiar tema">
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          <button className="export-button"><Download size={16} /> Exportar</button>
+        </div>
+      </header>
+
+      <div className="workspace">
+        <aside className="sidebar">
+          <div className="sidebar-top">
+            <button className="menu-button"><Menu /></button>
+            <span>EDITOR</span>
+          </div>
+
+          <nav className="tool-list">
+            {tools.map(({ name, icon: Icon }) => (
+              <button
+                key={name}
+                className={`tool-button ${activeTool === name ? 'active' : ''}`}
+                onClick={() => setActiveTool(name)}
+              >
+                <Icon size={20} />
+                <span>{name}</span>
+              </button>
+            ))}
+          </nav>
+
+          <div className="sidebar-bottom">
+            <button className="tool-button"><Settings /><span>Ajustes</span></button>
+            <button className="tool-button"><CircleHelp /><span>Ayuda</span></button>
+          </div>
+        </aside>
+
+        <section className="editor-area">
+          <div className="editor-toolbar">
+            <div className="garment-tabs">
+              {garments.map(item => (
+                <button
+                  key={item}
+                  className={garment === item ? 'selected' : ''}
+                  onClick={() => setGarment(item)}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+
+            <div className="view-switch">
+              {(['3D', '2D', 'DUAL'] as ViewMode[]).map(mode => (
+                <button
+                  key={mode}
+                  className={view === mode ? 'selected' : ''}
+                  onClick={() => setView(mode)}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={`preview-area ${view.toLowerCase()}`}>
+            <div className="preview-heading">
+              <span><Eye size={15} /> VISTA PREVIA</span>
+              <span className="live-dot">EN VIVO</span>
+            </div>
+
+            <div className="model-stage">
+  {garment === 'Camiseta' && view !== '2D' ? (
+    <Jersey3D
+      model={sleeve === 'Larga' ? '/Larga.glb' : '/Camiseta.glb'}
+    />
+  ) : (
+    <div className="model-placeholder">
+      <div className="shirt-shape" style={{ backgroundColor: color }}>
+        <div className="shirt-neck" />
+        <div className="shirt-sleeve left" />
+        <div className="shirt-sleeve right" />
+        <div className="shirt-body-line" />
+      </div>
+      <span className="model-label">{garment.toUpperCase()} · MODELO 2D</span>
+    </div>
+  )}
+</div>
+
+            <div className="preview-controls">
+              <button title="Restablecer vista"><RotateCcw /></button>
+              <span>Arrastrá para girar · Rueda para zoom</span>
+              <button title="Pantalla completa"><Maximize2 /></button>
+            </div>
+          </div>
+
+          <div className="bottom-bar">
+            <span>PROYECTO · {projectName}</span>
+            <span>UNIDADES: CM</span>
+            <span>ESCALA 100%</span>
+          </div>
+        </section>
+
+        <aside className="properties-panel">
+          <div className="panel-heading">
+            <div>
+              <span className="eyebrow">PERSONALIZACIÓN</span>
+              <h2>{activeTool}</h2>
+            </div>
+            <button className="icon-button"><SlidersHorizontal /></button>
+          </div>
+
+          <div className="panel-content">
+            {activeTool === 'Diseño' && (
+              <>
+                <section className="control-section">
+                  <h3>Prenda seleccionada</h3>
+                  <div className="selected-garment">
+                    <Shirt size={22} />
+                    <div><strong>{garment}</strong><span>Modelo deportivo profesional</span></div>
+                    <ChevronDown size={17} />
+                  </div>
+                </section>
+
+                {garment === 'Camiseta' && (
+                  <section className="control-section">
+                    <h3>Tipo de manga</h3>
+                    <div className="option-row">
+                      {['Corta', 'Larga'].map(option => (
+                        <button
+                          key={option}
+                          className={sleeve === option ? 'option selected' : 'option'}
+                          onClick={() => setSleeve(option)}
+                        >
+                          {option}
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                <section className="control-section">
+                  <div className="section-title-row">
+                    <h3>Color principal</h3>
+                    <span className="color-code">{color.toUpperCase()}</span>
+                  </div>
+                  <div className="color-control">
+                    <input
+                      type="color"
+                      value={color}
+                      onChange={e => setColor(e.target.value)}
+                      aria-label="Elegir color"
+                    />
+                    <div><strong>Color de la prenda</strong><span>Seleccioná el color base</span></div>
+                  </div>
+                </section>
+
+                <section className="control-section">
+                  <h3>Accesos rápidos</h3>
+                  <div className="quick-grid">
+                    <button onClick={() => setActiveTool('Piezas')}><Layers />Piezas</button>
+                    <button onClick={() => setActiveTool('Colores')}><Palette />Colores</button>
+                    <button onClick={() => setActiveTool('Logos')}><Image />Logos</button>
+                    <button onClick={() => setActiveTool('Patrones')}><LayoutGrid />Patrones</button>
+                  </div>
+                </section>
+              </>
+            )}
+
+            {activeTool !== 'Diseño' && (
+              <section className="control-section tool-placeholder">
+                <div className="placeholder-icon">
+                  {activeTool === 'Piezas' && <Layers />}
+                  {activeTool === 'Colores' && <Palette />}
+                  {activeTool === 'Patrones' && <LayoutGrid />}
+                  {activeTool === 'Logos' && <Image />}
+                  {activeTool === 'Tipografía' && <Type />}
+                  {activeTool === 'Texturas' && <Sparkles />}
+                </div>
+                <h3>Panel de {activeTool}</h3>
+                <p>Este espacio está preparado. Vamos a incorporar sus herramientas en las próximas etapas.</p>
+                <button className="add-button"><Plus size={16} /> Agregar elemento</button>
+              </section>
+            )}
+
+            <section className="control-section library-section">
+              <div className="section-title-row">
+                <h3>Biblioteca</h3>
+                <button className="text-button">Ver todo</button>
+              </div>
+              <div className="library-search">
+                <Search size={16} />
+                <span>Buscar recursos...</span>
+              </div>
+              <button className="upload-button"><Upload size={17} /> Importar archivos</button>
+            </section>
+          </div>
+
+          <div className="panel-footer">
+            <span> M V P </span>
+            <span>CREATOR STUDIO · 2026</span>
+          </div>
+        </aside>
+      </div>
+    </main>
   )
 }
 
