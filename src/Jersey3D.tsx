@@ -1,40 +1,100 @@
 
+import { Suspense, useMemo } from 'react'
+import * as THREE from 'three'
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls, useGLTF, Center } from '@react-three/drei'
-import { Suspense } from 'react'
+import {
+  OrbitControls,
+  useGLTF,
+  Bounds,
+  Html,
+  Environment,
+} from '@react-three/drei'
 
-function ShirtModel({ model }: { model: string }) {
+function ShirtModel({
+  model,
+  color,
+}: {
+  model: string
+  color: string
+}) {
   const { scene } = useGLTF(model)
 
-  return (
-    <Center>
-      <primitive object={scene} />
-    </Center>
-  )
+  const coloredScene = useMemo(() => {
+    const clonedScene = scene.clone(true)
+
+    clonedScene.traverse((object) => {
+      const mesh = object as THREE.Mesh
+
+      if (mesh.isMesh) {
+        const applyColor = (material: THREE.Material) => {
+          const clonedMaterial = material.clone()
+
+          if ('color' in clonedMaterial) {
+            ;(clonedMaterial as THREE.MeshStandardMaterial).color.set(color)
+          }
+
+          return clonedMaterial
+        }
+
+        mesh.material = Array.isArray(mesh.material)
+          ? mesh.material.map(applyColor)
+          : applyColor(mesh.material)
+      }
+    })
+
+    return clonedScene
+  }, [scene, color])
+
+  return <primitive object={coloredScene} />
 }
 
-export default function Jersey3D({ model }: { model: string }) {
+export default function Jersey3D({
+  model,
+  color,
+}: {
+  model: string
+  color: string
+}) {
   return (
     <Canvas
-      camera={{ position: [0, 0, 4], fov: 35 }}
+      camera={{ position: [0, 0, 5], fov: 40 }}
       style={{ width: '100%', height: '100%' }}
+      gl={{ antialias: true, alpha: true }}
     >
-      <ambientLight intensity={1.5} />
-      <directionalLight position={[5, 5, 5]} intensity={2} />
-      <directionalLight position={[-5, 3, -5]} intensity={1} />
+      <color attach="background" args={['#17191d']} />
 
-      <Suspense fallback={null}>
-        <ShirtModel model={model} />
+      <Environment
+  files="/industrial_workshop_foundry_4k.hdr"
+  background={false}
+/>
+
+      <ambientLight intensity={0.15} />
+<directionalLight position={[5, 6, 5]} intensity={0.2} />
+<directionalLight position={[-5, 3, -5]} intensity={0.1} />
+
+      <Suspense
+        fallback={
+          <Html center>
+            <span style={{ color: 'white', whiteSpace: 'nowrap' }}>
+              Cargando camiseta...
+            </span>
+          </Html>
+        }
+      >
+        <Bounds fit clip observe margin={1.4}>
+          <ShirtModel model={model} color={color} />
+        </Bounds>
       </Suspense>
 
       <OrbitControls
+        makeDefault
         enablePan={false}
         minDistance={2}
-        maxDistance={8}
+        maxDistance={10}
       />
     </Canvas>
   )
 }
 
-useGLTF.preload('/Camiseta.glb')
+useGLTF.preload('/camiseta_paneles.glb')
 useGLTF.preload('/Larga.glb')
