@@ -35,7 +35,7 @@ button {
   --border: #292c32;
   --text: #f2f3f5;
   --muted: #858b96;
-  --accent: #c5f36b;
+  --accent: #863bc4;
   --accent-text: #151a0d;
   min-height: 100vh;
   height: 100vh;
@@ -53,7 +53,7 @@ button {
   --border: #e0e2e6;
   --text: #202329;
   --muted: #777e89;
-  --accent: #739f29;
+  --accent: #863bc4;
   --accent-text: #ffffff;
 }
 
@@ -170,12 +170,17 @@ button {
   font-weight: 700;
 }
 
+
 .workspace {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 340px;
+  grid-template-columns: 58px minmax(0, 1fr) 290px;
   flex: 1;
   min-height: 0;
+  width: 100%;
+  overflow: hidden;
 }
+
+
 
 .sidebar {
   background: var(--panel);
@@ -183,9 +188,13 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 17px 8px;
-  gap: 20px;
+  padding: 10px 4px;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
+
 
 .sidebar-top {
   display: flex;
@@ -857,4 +866,49 @@ button {
     font-size: 7px;
     padding: 0 8px;
   }
+}
+
+
+
+/* Vista dual: 3D y 2D lado a lado */
+.model-stage.dual-view {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 12px;
+}
+
+.model-stage.dual-view .model-3d,
+.model-stage.dual-view .model-2d {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.model-stage.dual-view .model-placeholder {
+  transform: scale(1.0);
+}
+
+
+.model-3d,
+.model-2d {
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.model-2d {
+  display: grid;
+  place-items: center;
+}
+
+.dual-view .model-placeholder {
+  transform: scale(0.75);
 }

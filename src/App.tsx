@@ -122,23 +122,34 @@ function App() {
               <span className="live-dot">EN VIVO</span>
             </div>
 
-            <div className="model-stage">
-  {garment === 'Camiseta' && view !== '2D' ? (
-    <Jersey3D
-      model={sleeve === 'Larga' ? '/Larga.glb' : '/Camiseta.glb'}
-    />
-  ) : (
-    <div className="model-placeholder">
-      <div className="shirt-shape" style={{ backgroundColor: color }}>
-        <div className="shirt-neck" />
-        <div className="shirt-sleeve left" />
-        <div className="shirt-sleeve right" />
-        <div className="shirt-body-line" />
+
+            <div className={`model-stage ${view === 'DUAL' ? 'dual-view' : ''}`}>
+  {garment === 'Camiseta' && view !== '2D' && (
+    <div className="model-3d">
+      <Jersey3D
+  model={sleeve === 'Larga' ? '/Larga.glb' : '/camiseta_paneles.glb'}
+  color={color}
+/>
+    </div>
+  )}
+
+  {view !== '3D' && (
+    <div className="model-2d">
+      <div className="model-placeholder">
+        <div className="shirt-shape" style={{ backgroundColor: color }}>
+          <div className="shirt-neck" />
+          <div className="shirt-sleeve left" />
+          <div className="shirt-sleeve right" />
+          <div className="shirt-body-line" />
+        </div>
+        <span className="model-label">
+          {garment.toUpperCase()} · MODELO 2D
+        </span>
       </div>
-      <span className="model-label">{garment.toUpperCase()} · MODELO 2D</span>
     </div>
   )}
 </div>
+
 
             <div className="preview-controls">
               <button title="Restablecer vista"><RotateCcw /></button>
