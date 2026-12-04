@@ -1089,3 +1089,38 @@ button {
 .logo-action-button:hover {
   background: rgba(255,255,255,0.16) !important;
 }
+
+/* Ventana flotante de ajustes de logos */
+.panel-content {
+  position: relative;
+}
+
+.logo-settings-popup {
+  position: absolute;
+  z-index: 50;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 22px 18px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+}
+
+.logo-settings-popup .logo-settings-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}

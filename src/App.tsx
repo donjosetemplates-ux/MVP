@@ -22,6 +22,7 @@ function App() {
   const [sleeve, setSleeve] = useState('Corta')
   const [activeTool, setActiveTool] = useState('Diseño')
   const [selectedLogo, setSelectedLogo] = useState<LogoName>('Marca')
+  const [showLogoSettings, setShowLogoSettings] = useState(false)
 
 const [logoSettings, setLogoSettings] = useState({
   Marca: { size: 100, y: 0, x: 0, rotation: 0 },
@@ -439,7 +440,10 @@ const setColor = (newColor: string) => {
   <button
     type="button"
     className="logo-name-button"
-    onClick={() => setSelectedLogo(logo)}
+    onClick={() => {
+  setSelectedLogo(logo)
+  setShowLogoSettings(true)
+}}
   >
     {logoImages[logo] ? (
       <img src={logoImages[logo]} alt={logo} className="logo-thumbnail" />
@@ -519,8 +523,16 @@ const setColor = (newColor: string) => {
       ))}
     </section>
 
-    <section className="control-section">
-      <h3>Ajustes: {selectedLogo}</h3>
+        {showLogoSettings && (
+      <section className="control-section logo-settings-popup">
+        <button
+          type="button"
+          className="logo-settings-close"
+          onClick={() => setShowLogoSettings(false)}
+        >
+          ×
+        </button>
+        <h3>Ajustes: {selectedLogo}</h3>
 
       {([
         ['size', 'Tamaño', 0, 200],
@@ -566,8 +578,9 @@ const setColor = (newColor: string) => {
             style={{ width: '100%' }}
           />
         </div>
-      ))}
+            ))}
     </section>
+      )}
   </>
 )}
 
