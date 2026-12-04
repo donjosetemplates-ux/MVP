@@ -6,11 +6,12 @@ import {
   Settings, Download, Undo2, Redo2, Moon, Sun,
   ChevronDown, Plus, Search, SlidersHorizontal,
   Maximize2, RotateCcw, Eye, LayoutGrid, Upload,
-  CircleHelp, Menu
+  CircleHelp, Menu, FolderOpen
 } from 'lucide-react'
 import './App.css'
 
 type Garment = 'Camiseta' | 'Pantalón' | 'Medias' | 'Full Body'
+type LogoName = 'Marca' | 'Escudo' | 'Patrocinio frontal' | 'Patrocinio espalda' | 'Patrocinio manga derecha' | 'Patrocinio manga izquierda'
 type ViewMode = '3D' | '2D' | 'DUAL'
 
 function App() {
@@ -20,7 +21,29 @@ function App() {
   const [dark, setDark] = useState(true)
   const [sleeve, setSleeve] = useState('Corta')
   const [activeTool, setActiveTool] = useState('Diseño')
-  const [shirtColor, setShirtColor] = useState('#eeeeee')
+  const [selectedLogo, setSelectedLogo] = useState<LogoName>('Marca')
+
+const [logoSettings, setLogoSettings] = useState({
+  Marca: { size: 100, y: 0, x: 0, rotation: 0 },
+  Escudo: { size: 100, y: 0, x: 0, rotation: 0 },
+  'Patrocinio frontal': { size: 100, y: 0, x: 0, rotation: 0 },
+  'Patrocinio espalda': { size: 100, y: 0, x: 0, rotation: 0 },
+  'Patrocinio manga derecha': { size: 100, y: 0, x: 0, rotation: 0 },
+  'Patrocinio manga izquierda': { size: 100, y: 0, x: 0, rotation: 0 },
+
+})
+
+const [logoColors, setLogoColors] = useState<Record<LogoName, string>>({
+  Marca: '#eeeeee',
+  Escudo: '#eeeeee',
+  'Patrocinio frontal': '#eeeeee',
+  'Patrocinio espalda': '#eeeeee',
+  'Patrocinio manga derecha': '#eeeeee',
+  'Patrocinio manga izquierda': '#eeeeee',
+})
+
+const [logoImages, setLogoImages] = useState<Partial<Record<LogoName, string>>>({})
+const [shirtColor, setShirtColor] = useState('#eeeeee')
 const [shortColor, setShortColor] = useState('#eeeeee')
 const [socksColor, setSocksColor] = useState('#eeeeee')
 const color =
@@ -153,11 +176,14 @@ const setColor = (newColor: string) => {
       {(view === '3D' || view === 'DUAL') && (
         <div className="model-3d">
           <Jersey3D
-            model={sleeve === 'Larga' ? '/Larga.glb' : '/camiseta_paneles.glb'}
-            color={shirtColor}
-            lighting={lighting}
-            freeView={freeView}
-          />
+  model={sleeve === 'Larga' ? '/Larga.glb' : '/camiseta_paneles.glb'}
+  color={shirtColor}
+  lighting={lighting}
+  freeView={freeView}
+  logoImages={logoImages}
+  logoSettings={logoSettings}
+  logoColors={logoColors}
+/>
         </div>
       )}
 
@@ -390,21 +416,175 @@ const setColor = (newColor: string) => {
     </button>
   </div>
 </section>
-            {activeTool !== 'Diseño' && (
-              <section className="control-section tool-placeholder">
-                <div className="placeholder-icon">
-                  {activeTool === 'Piezas' && <Layers />}
-                  {activeTool === 'Colores' && <Palette />}
-                  {activeTool === 'Patrones' && <LayoutGrid />}
-                  {activeTool === 'Logos' && <Image />}
-                  {activeTool === 'Tipografía' && <Type />}
-                  {activeTool === 'Texturas' && <Sparkles />}
-                </div>
-                <h3>Panel de {activeTool}</h3>
-                <p>Este espacio está preparado. Vamos a incorporar sus herramientas en las próximas etapas.</p>
-                <button className="add-button"><Plus size={16} /> Agregar elemento</button>
-              </section>
-            )}
+           
+{activeTool === 'Logos' && (
+  <>
+    <section className="control-section">
+      <h3>Elementos del uniforme</h3>
+
+      {([
+        'Marca',
+        'Escudo',
+        'Patrocinio frontal',
+        'Patrocinio espalda',
+        'Patrocinio manga derecha',
+        'Patrocinio manga izquierda',
+      ] as LogoName[]).map((logo) => (
+        
+
+<div
+  key={logo}
+  className={`logo-item-row ${selectedLogo === logo ? 'active' : ''}`}
+>
+  <button
+    type="button"
+    className="logo-name-button"
+    onClick={() => setSelectedLogo(logo)}
+  >
+    {logoImages[logo] ? (
+      <img src={logoImages[logo]} alt={logo} className="logo-thumbnail" />
+    ) : (
+      <span className="logo-empty-icon">
+        <Image size={17} />
+      </span>
+    )}
+    <span>{logo}</span>
+  </button>
+
+  <label
+    className="logo-color-swatch"
+    style={{ backgroundColor: logoColors[logo] }}
+    title={`Color de ${logo}`}
+  >
+    <input
+      type="color"
+      value={logoColors[logo]}
+      onChange={e =>
+        setLogoColors(prev => ({
+          ...prev,
+          [logo]: e.target.value,
+        }))
+      }
+    />
+  </label>
+
+  <label className="logo-action-button" title="Cargar desde dispositivo">
+    <Upload size={17} />
+    <input
+      type="file"
+      accept="image/*"
+      hidden
+      onChange={e => {
+        const file = e.target.files?.[0]
+        if (!file) return
+        const reader = new FileReader()
+        reader.onload = () =>
+          setLogoImages(prev => ({
+            ...prev,
+            [logo]: reader.result as string,
+          }))
+        reader.readAsDataURL(file)
+        e.target.value = ''
+      }}
+    />
+  </label>
+
+  <button
+    type="button"
+    className="logo-action-button"
+    title="Abrir biblioteca"
+    onClick={() => setActiveTool('Biblioteca')}
+  >
+    <FolderOpen size={17} />
+  </button>
+  {logoImages[logo] && (
+  <button
+    type="button"
+    className="logo-action-button"
+    title="Eliminar imagen"
+    onClick={() => {
+      setLogoImages(prev => {
+        const updated = { ...prev }
+        delete updated[logo]
+        return updated
+      })
+    }}
+  >
+    ×
+  </button>
+)}
+</div>
+
+
+      ))}
+    </section>
+
+    <section className="control-section">
+      <h3>Ajustes: {selectedLogo}</h3>
+
+      {([
+        ['size', 'Tamaño', 0, 200],
+        ['y', 'Posición Y', -800, 800],
+        ['x', 'Posición X', -800, 800],
+        ['rotation', 'Rotación', -800, 800],
+      ] as const).map(([key, label, min, max]) => (
+        <div key={key} style={{ marginBottom: 18 }}>
+          <div className="section-title-row">
+            <strong>{label}</strong>
+            <input
+              type="number"
+              min={min}
+              max={max}
+              value={logoSettings[selectedLogo][key]}
+              onChange={e =>
+                setLogoSettings(prev => ({
+                  ...prev,
+                  [selectedLogo]: {
+                    ...prev[selectedLogo],
+                    [key]: Math.min(max, Math.max(min, Number(e.target.value))),
+                  },
+                }))
+              }
+              style={{ width: 75 }}
+            />
+          </div>
+
+          <input
+            type="range"
+            min={min}
+            max={max}
+            value={logoSettings[selectedLogo][key]}
+            onChange={e =>
+              setLogoSettings(prev => ({
+                ...prev,
+                [selectedLogo]: {
+                  ...prev[selectedLogo],
+                  [key]: Number(e.target.value),
+                },
+              }))
+            }
+            style={{ width: '100%' }}
+          />
+        </div>
+      ))}
+    </section>
+  </>
+)}
+
+{activeTool !== 'Diseño' && activeTool !== 'Logos' && (
+  <section className="control-section tool-placeholder">
+    <div className="placeholder-icon">
+      {activeTool === 'Piezas' && <Layers />}
+      {activeTool === 'Colores' && <Palette />}
+      {activeTool === 'Patrones' && <LayoutGrid />}
+      {activeTool === 'Tipografía' && <Type />}
+      {activeTool === 'Texturas' && <Sparkles />}
+    </div>
+    <h3>Panel de {activeTool}</h3>
+    <p>Este espacio está preparado. Vamos a incorporar sus herramientas en las próximas etapas.</p>
+    <button className="add-button"><Plus size={16} /> Agregar elemento</button>
+  </section>
+)}
 
             <section className="control-section library-section">
               <div className="section-title-row">

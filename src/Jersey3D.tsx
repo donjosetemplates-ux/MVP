@@ -47,18 +47,31 @@ function ShirtModel({
 
   return <primitive object={coloredScene} />
 }
-
 export default function Jersey3D({
   model,
   color,
   lighting,
   freeView = false,
+  logoImages,
+  logoSettings,
+  logoColors,
 }: {
   model: string
   color: string
   lighting: string
   freeView?: boolean
+  logoImages?: Partial<Record<string, string>>
+  logoSettings?: Record<string, {
+    size: number
+    y: number
+    x: number
+    rotation: number
+  }>
+  logoColors?: Record<string, string>
 }) {
+  void logoImages
+  void logoSettings
+  void logoColors
   return (
     <Canvas
       camera={{ position: [0, 0, 5], fov: 40 }}
