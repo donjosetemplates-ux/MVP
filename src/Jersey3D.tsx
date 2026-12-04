@@ -8,7 +8,9 @@ import {
   Bounds,
   Html,
   Environment,
+  useTexture,
 } from '@react-three/drei'
+
 
 function ShirtModel({
   model,
@@ -18,9 +20,33 @@ function ShirtModel({
   color: string
 }) {
   const { scene } = useGLTF(model)
+  const adidasTexture = useTexture('/Adidas-Logo.png')
 
   const coloredScene = useMemo(() => {
     const clonedScene = scene.clone(true)
+
+    const canvas = document.createElement('canvas')
+    canvas.width = 1024
+    canvas.height = 1024
+
+    const ctx = canvas.getContext('2d')
+
+    if (ctx) {
+ctx.save()
+ctx.translate(135, 850)
+ctx.rotate(Math.PI / 1)
+ctx.drawImage(
+  adidasTexture.image as CanvasImageSource,
+  -2,
+  -2,
+  72,
+  72
+)
+ctx.restore()
+    }
+
+    const overlayTexture = new THREE.CanvasTexture(canvas)
+    overlayTexture.colorSpace = THREE.SRGBColorSpace
 
     clonedScene.traverse((object) => {
       const mesh = object as THREE.Mesh
@@ -39,11 +65,28 @@ function ShirtModel({
         mesh.material = Array.isArray(mesh.material)
           ? mesh.material.map(applyColor)
           : applyColor(mesh.material)
+
+        if (
+          (model === '/camiseta_paneles.glb' || model === '/Larga.glb') &&
+          mesh.name === 'frente'
+        ) {
+          const logoMaterial = new THREE.MeshBasicMaterial({
+            map: overlayTexture,
+            transparent: true,
+            depthWrite: false,
+            polygonOffset: true,
+            polygonOffsetFactor: -1,
+            side: THREE.DoubleSide,
+          })
+
+          const logoMesh = new THREE.Mesh(mesh.geometry, logoMaterial)
+          mesh.add(logoMesh)
+        }
       }
     })
 
     return clonedScene
-  }, [scene, color])
+  }, [scene, color, model, adidasTexture])
 
   return <primitive object={coloredScene} />
 }
