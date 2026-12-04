@@ -10,6 +10,7 @@ import {
   Environment,
   useTexture,
 } from '@react-three/drei'
+import { inverse } from 'three/tsl'
 
 
 function ShirtModel({
@@ -35,12 +36,13 @@ function ShirtModel({
 ctx.save()
 ctx.translate(135, 850)
 ctx.rotate(Math.PI / 1)
+ctx.scale(-1, 1)
 ctx.drawImage(
   adidasTexture.image as CanvasImageSource,
-  -2,
-  -2,
-  72,
-  72
+  -36,
+  0,
+  100,
+  65
 )
 ctx.restore()
     }
