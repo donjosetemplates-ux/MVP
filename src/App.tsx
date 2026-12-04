@@ -1,4 +1,5 @@
 import Jersey3D from './Jersey3D'
+import FullBody3D from './FullBody3D'
 import { useState } from 'react'
 import {
   Shirt, Layers, Palette, Image, Type, Sparkles,
@@ -15,6 +16,7 @@ type ViewMode = '3D' | '2D' | 'DUAL'
 function App() {
   const [garment, setGarment] = useState<Garment>('Camiseta')
   const [view, setView] = useState<ViewMode>('3D')
+  const [freeView, setFreeView] = useState(false)
   const [dark, setDark] = useState(true)
   const [sleeve, setSleeve] = useState('Corta')
   const [activeTool, setActiveTool] = useState('Diseño')
@@ -133,9 +135,16 @@ const setColor = (newColor: string) => {
 
           <div className={`preview-area ${view.toLowerCase()}`}>
             <div className="preview-heading">
-              <span><Eye size={15} /> VISTA PREVIA</span>
-              <span className="live-dot">EN VIVO</span>
-            </div>
+  <span><Eye size={15} /> VISTA PREVIA</span>
+
+  <div className="preview-actions">
+    <button onClick={() => setFreeView(!freeView)}>
+      {freeView ? 'VOLVER' : 'VISTA LIBRE'}
+    </button>
+
+    <span className="live-dot">EN VIVO</span>
+  </div>
+</div>
 
 
             <div className={`model-stage ${view === 'DUAL' ? 'dual-view' : ''}`}>
@@ -147,6 +156,7 @@ const setColor = (newColor: string) => {
             model={sleeve === 'Larga' ? '/Larga.glb' : '/camiseta_paneles.glb'}
             color={shirtColor}
             lighting={lighting}
+            freeView={freeView}
           />
         </div>
       )}
@@ -226,12 +236,22 @@ const setColor = (newColor: string) => {
           </div>
         )}
 
-      </div>
+           </div>
     )}
   </>
 )}
-</div>
 
+{garment === 'Full Body' && (view === '3D' || view === 'DUAL') && (
+  <div className="model-3d">
+    <FullBody3D
+      shirtColor={shirtColor}
+      shortColor={shortColor}
+      sleeve={sleeve}
+      lighting={lighting}
+    />
+  </div>
+)}
+</div>
 
             <div className="preview-controls">
               <button title="Restablecer vista"><RotateCcw /></button>

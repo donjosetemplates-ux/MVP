@@ -52,10 +52,12 @@ export default function Jersey3D({
   model,
   color,
   lighting,
+  freeView = false,
 }: {
   model: string
   color: string
   lighting: string
+  freeView?: boolean
 }) {
   return (
     <Canvas
@@ -137,17 +139,25 @@ export default function Jersey3D({
           </Html>
         }
       >
-        <Bounds fit clip observe margin={1.4}>
-          <ShirtModel model={model} color={color} />
-        </Bounds>
+        <Bounds
+  fit={!freeView}
+  clip
+  observe={!freeView}
+  margin={1.4}
+>
+  <ShirtModel model={model} color={color} />
+</Bounds>
       </Suspense>
 
       <OrbitControls
-        makeDefault
-        enablePan={false}
-        minDistance={2}
-        maxDistance={10}
-      />
+  makeDefault
+  enablePan={freeView}
+  enableZoom
+  minDistance={freeView ? 0.5 : 2}
+  maxDistance={freeView ? 15 : 10}
+  minPolarAngle={0}
+  maxPolarAngle={Math.PI}
+/>
     </Canvas>
   )
 }

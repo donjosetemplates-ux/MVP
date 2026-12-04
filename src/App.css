@@ -350,6 +350,17 @@ button {
   align-items: center;
   gap: 7px;
 }
+.preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-right: 18px;
+}
+
+.preview-actions button {
+  position: relative;
+  transform: translateX(-0px);
+}
 
 .live-dot {
   color: var(--accent);
