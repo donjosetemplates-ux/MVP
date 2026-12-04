@@ -18,7 +18,22 @@ function App() {
   const [dark, setDark] = useState(true)
   const [sleeve, setSleeve] = useState('Corta')
   const [activeTool, setActiveTool] = useState('Diseño')
-  const [color, setColor] = useState('#eeeeee')
+  const [shirtColor, setShirtColor] = useState('#eeeeee')
+const [shortColor, setShortColor] = useState('#eeeeee')
+const [socksColor, setSocksColor] = useState('#eeeeee')
+const color =
+  garment === 'Camiseta'
+    ? shirtColor
+    : garment === 'Pantalón'
+      ? shortColor
+      : socksColor
+
+const setColor = (newColor: string) => {
+  if (garment === 'Camiseta') setShirtColor(newColor)
+  else if (garment === 'Pantalón') setShortColor(newColor)
+  else if (garment === 'Medias') setSocksColor(newColor)
+}
+  const [lighting, setLighting] = useState('HDR1')
   const [projectName, setProjectName] = useState('Mi equipación')
 
   const garments: Garment[] = ['Camiseta', 'Pantalón', 'Medias', 'Full Body']
@@ -124,30 +139,97 @@ function App() {
 
 
             <div className={`model-stage ${view === 'DUAL' ? 'dual-view' : ''}`}>
-  {garment === 'Camiseta' && view !== '2D' && (
-    <div className="model-3d">
-      <Jersey3D
-  model={sleeve === 'Larga' ? '/Larga.glb' : '/camiseta_paneles.glb'}
-  color={color}
-/>
-    </div>
-  )}
-
-  {view !== '3D' && (
-    <div className="model-2d">
-      <div className="model-placeholder">
-        <div className="shirt-shape" style={{ backgroundColor: color }}>
-          <div className="shirt-neck" />
-          <div className="shirt-sleeve left" />
-          <div className="shirt-sleeve right" />
-          <div className="shirt-body-line" />
+  {garment === 'Camiseta' && (
+    <>
+      {(view === '3D' || view === 'DUAL') && (
+        <div className="model-3d">
+          <Jersey3D
+            model={sleeve === 'Larga' ? '/Larga.glb' : '/camiseta_paneles.glb'}
+            color={shirtColor}
+            lighting={lighting}
+          />
         </div>
-        <span className="model-label">
-          {garment.toUpperCase()} · MODELO 2D
-        </span>
-      </div>
-    </div>
+      )}
+
+      {(view === '2D' || view === 'DUAL') && (
+        <div className="model-2d view-2d">
+          <div className="view-2d-side">
+
+          <div
+  className="shirt-2d-color"
+  style={{ backgroundColor: shirtColor }}
+>
+  <img
+    src="/frente2D.png"
+    alt="Camiseta frontal"
+  />
+</div>
+            <span>FRENTE</span>
+          </div>
+
+          <div className="view-2d-side">
+            <div
+  className="shirt-2d-color shirt-2d-back"
+  style={{ backgroundColor: shirtColor }}
+>
+  <img
+    src="/atras2D.png"
+    alt="Camiseta trasera"
+  />
+</div>
+            <span>ESPALDA</span>
+          </div>
+        </div>
+      )}
+    </>
   )}
+  {(garment === 'Pantalón' || garment === 'Medias') && (
+  <>
+    {(view === '3D' || view === 'DUAL') && (
+      <div className="model-3d">
+        <Jersey3D
+          model={garment === 'Pantalón' ? '/short3D.glb' : '/medias3D.glb'}
+          color={color}
+          lighting={lighting}
+        />
+      </div>
+    )}
+
+    {(view === '2D' || view === 'DUAL') && (
+      <div className="model-2d view-2d">
+
+        {garment === 'Pantalón' && (
+          <div className="view-2d-side">
+            <div
+              className="shirt-2d-color"
+              style={{
+                backgroundColor: shortColor,
+                WebkitMaskImage: 'url("/short2D.png")',
+                maskImage: 'url("/short2D.png")',
+              }}
+            />
+            <span>FRENTE</span>
+          </div>
+        )}
+
+        {garment === 'Medias' && (
+          <div className="view-2d-side">
+            <div
+              className="shirt-2d-color"
+              style={{
+                backgroundColor: socksColor,
+                WebkitMaskImage: 'url("/medias2D.png")',
+                maskImage: 'url("/medias2D.png")',
+              }}
+            />
+            <span>MEDIAS</span>
+          </div>
+        )}
+
+      </div>
+    )}
+  </>
+)}
 </div>
 
 
@@ -231,6 +313,63 @@ function App() {
               </>
             )}
 
+<section className="control-section">
+  <h3>Iluminación 3D</h3>
+
+  <div className="lighting-group">
+    <strong>DÍA</strong>
+    <div className="option-row">
+      {[
+        ['DIA_FRENTE', 'Frente'],
+        ['DIA_DERECHA', 'Derecha'],
+        ['DIA_IZQUIERDA', 'Izquierda'],
+      ].map(([value, label]) => (
+        <button
+          key={value}
+          className={lighting === value ? 'option selected' : 'option'}
+          onClick={() => setLighting(value)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div className="lighting-group">
+    <strong>NOCHE</strong>
+    <div className="option-row">
+      {[
+        ['NOCHE_FRENTE', 'Frente'],
+        ['NOCHE_DERECHA', 'Derecha'],
+        ['NOCHE_IZQUIERDA', 'Izquierda'],
+      ].map(([value, label]) => (
+        <button
+          key={value}
+          className={lighting === value ? 'option selected' : 'option'}
+          onClick={() => setLighting(value)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div className="option-row">
+    <button
+      className={lighting === 'STUDIO' ? 'option selected' : 'option'}
+      onClick={() => setLighting('STUDIO')}
+    >
+      STUDIO
+    </button>
+
+    <button
+      className={lighting === 'HDR1' ? 'option selected' : 'option'}
+      onClick={() => setLighting('HDR1')}
+    >
+      HDR1
+    </button>
+  </div>
+</section>
             {activeTool !== 'Diseño' && (
               <section className="control-section tool-placeholder">
                 <div className="placeholder-icon">

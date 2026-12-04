@@ -51,9 +51,11 @@ function ShirtModel({
 export default function Jersey3D({
   model,
   color,
+  lighting,
 }: {
   model: string
   color: string
+  lighting: string
 }) {
   return (
     <Canvas
@@ -63,14 +65,68 @@ export default function Jersey3D({
     >
       <color attach="background" args={['#17191d']} />
 
-      <Environment
-  files="/industrial_workshop_foundry_4k.hdr"
-  background={false}
-/>
+      {lighting === 'HDR1' && (
+  <>
+    <Environment
+      files="/industrial_workshop_foundry_4k.hdr"
+      background={false}
+    />
+    <ambientLight intensity={0.15} />
+    <directionalLight position={[5, 6, 5]} intensity={0.2} />
+    <directionalLight position={[-5, 3, -5]} intensity={0.1} />
+  </>
+)}
 
-      <ambientLight intensity={0.15} />
-<directionalLight position={[5, 6, 5]} intensity={0.2} />
-<directionalLight position={[-5, 3, -5]} intensity={0.1} />
+{lighting === 'DIA_FRENTE' && (
+  <>
+    <ambientLight intensity={0.9} color="#ffffff" />
+<directionalLight position={[0, 5, 6]} intensity={3.5} color="#ffffff" />
+  </>
+)}
+
+{lighting === 'DIA_DERECHA' && (
+  <>
+    <ambientLight intensity={0.9} color="#ffffff" />
+<directionalLight position={[6, 4, 1]} intensity={3.5} color="#ffffff" />
+  </>
+)}
+
+{lighting === 'DIA_IZQUIERDA' && (
+  <>
+    <ambientLight intensity={0.9} color="#ffffff" />
+<directionalLight position={[-6, 4, 1]} intensity={3.5} color="#ffffff" />
+  </>
+)}
+
+{lighting === 'NOCHE_FRENTE' && (
+  <>
+    <ambientLight intensity={0.17} color="#ffffff" />
+<directionalLight position={[0, 5, 6]} intensity={4.0} color="#ffffff" />
+  </>
+)}
+
+{lighting === 'NOCHE_DERECHA' && (
+  <>
+    <ambientLight intensity={0.17} color="#ffffff" />
+<directionalLight position={[6, 4, 1]} intensity={4.0} color="#ffffff" />
+  </>
+)}
+
+{lighting === 'NOCHE_IZQUIERDA' && (
+  <>
+    <ambientLight intensity={0.17} color="#ffffff" />
+<directionalLight position={[-6, 4, 1]} intensity={4.0} color="#ffffff" />
+  </>
+)}
+
+{lighting === 'STUDIO' && (
+  <>
+    <ambientLight intensity={0.35} />
+    <directionalLight position={[0, 5, 6]} intensity={3.3} />
+    <directionalLight position={[-5, 3, 2]} intensity={3.1} />
+    <directionalLight position={[5, 3, -2]} intensity={3.1} />
+  </>
+)}
 
       <Suspense
         fallback={
