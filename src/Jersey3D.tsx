@@ -49,18 +49,21 @@ function ShirtModel({
   const coloredScene = useMemo(() => {
     const clonedScene = scene.clone(true)
     const canvas = document.createElement('canvas')
-    canvas.width = 1024
-    canvas.height = 1024
+    canvas.width = 4096
+    canvas.height = 4096
     const ctx = canvas.getContext('2d')
 
-    if (ctx) {
+ if (ctx) {
+  ctx.scale(4, 4)
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
       const placements = [
-        { name: 'Marca', x: 77, y: 737, size: 48 },
-        { name: 'Escudo', x: 189, y: 737, size: 55 },
-        { name: 'Patrocinio frontal', x: 133, y: 901, size: 130 },
-        { name: 'Patrocinio espalda', x: 401, y: 901, size: 130 },
-        { name: 'Patrocinio manga derecha', x: 707, y: 942, size: 75 },
-        { name: 'Patrocinio manga izquierda', x: 707, y: 747, size: 75 },
+        { name: 'Marca', x: 83, y: 950, size: 40 },
+        { name: 'Escudo', x: 183, y: 950, size: 40 },
+        { name: 'Patrocinio frontal', x: 133, y: 890, size: 130 },
+        { name: 'Patrocinio espalda', x: 401, y: 730, size: 130 },
+        { name: 'Patrocinio manga derecha', x: 703, y: 878, size: 30 },
+        { name: 'Patrocinio manga izquierda', x: 703, y: 690, size: 30 },
       ]
 
       placements.forEach((placement, index) => {
@@ -84,8 +87,15 @@ function ShirtModel({
           placement.x + settings.x * 0.1,
           placement.y - settings.y * 0.1
         )
-        ctx.rotate(settings.rotation * Math.PI / 180)
-        ctx.drawImage(image, -width / 2, -height / 2, width, height)
+        ctx.rotate((settings.rotation + 180) * Math.PI / 180)
+
+const isSleeve =
+  placement.name === 'Patrocinio manga derecha' ||
+  placement.name === 'Patrocinio manga izquierda'
+
+ctx.scale(isSleeve ? 1 : -1, 1)
+
+ctx.drawImage(image, -width / 2, -height / 2, width, height)
         ctx.restore()
       })
     }

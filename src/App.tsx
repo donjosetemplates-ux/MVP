@@ -538,7 +538,7 @@ const setColor = (newColor: string) => {
         ['size', 'Tamaño', 0, 200],
         ['y', 'Posición Y', -800, 800],
         ['x', 'Posición X', -800, 800],
-        ['rotation', 'Rotación', -800, 800],
+        ['rotation', 'Rotación', -180, 180],
       ] as const).map(([key, label, min, max]) => (
         <div key={key} style={{ marginBottom: 18 }}>
           <div className="section-title-row">
